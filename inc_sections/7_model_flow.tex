@@ -200,7 +200,7 @@ A file with the scenario name should exist in \texttt{setting/climatepolicy}. & 
 \texttt{climates} & Specifies the climate scenario.  
 A file with the scenario name should exist in \texttt{setting/climate}. & NoCC \\
 \texttt{runlist} & Allows direct scenario specification without using the scenario matrix.  
-Scenario names are defined as \texttt{socioeconomic|climatepolicy|climate} (e.g., \texttt{SSP2|500C\_CACN\_DAC|NoCC}).  
+Scenario names are defined as \texttt{socioeconomic|climatepolicy|climate} (e.g., \texttt{SSP2|600C\_2020NDC\_med|NoCC}).
 If this item is specified, the three settings above are ignored. & -- \\
 \texttt{start\_year} & Starting year of simulation. & 2015 \\
 \texttt{target\_year} & Ending year of simulation. & 2100 \\
@@ -211,7 +211,7 @@ If this item is specified, the three settings above are ignored. & -- \\
 \texttt{serial\_iterations} & Ordered list of solver iteration settings tried when \texttt{run\_parallel} is \texttt{off}. & 0, 3, 5 \\[2pt]
 \texttt{MultiSol} & 
 Specifies the number of solver candidates run concurrently for each year when \texttt{run\_parallel} is \texttt{on}; the first successful solution is retained. & 3 \\[2pt]
-\texttt{ModelInt} & Optional suffix appended to scenario IDs and linked to \texttt{setting/modelint/<ModelInt>.gms}. If empty, no suffix is appended. & "" \\[2pt]
+\texttt{ModelInt} & Optional suffix appended to scenario IDs. Integration settings are read from \texttt{setting/modelint/<scenario\_id>.gms}. If empty, no suffix is appended. & "" \\[2pt]
 \texttt{NCPU} & Maximum number of CPUs used for parallel computation. & 8 \\[2pt]
 \texttt{year\_timeout} &
 Maximum computation time allowed per simulation year (in seconds).

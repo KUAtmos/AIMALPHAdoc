@@ -139,19 +139,19 @@ qs^{FAO}_{(a\_cro,cty)} \cdot
 where \( qs^{FAO} \) denotes production quantity data from FAO,
 and \( qsGaez^{GAEZ} \) represents production data from GAEZ.
 
-National harvested and fallow cropland totals were derived from LUH3 cropland and FAOSTAT land-use shares. Harvested land was allocated among crops using national FAOSTAT harvested areas, and then among basins and technologies using crop-specific GAEZ shares:
+National cultivated and fallow cropland physical areas were derived from LUH3 cropland and FAOSTAT land-use shares. Cultivated land was allocated among crops using FAOSTAT crop areas converted to physical area with cropping intensity, and then among basins and technologies using crop-specific GAEZ shares:
 \begin{align}
 qlCroCul_{cty}
 &=\sum_{bas}qlCro^{LUH3}_{(bas,cty)}
 \cdot\frac{qlCroCul^{FAO}_{cty}}{qlCroCul^{FAO}_{cty}+qlCroFal^{FAO}_{cty}},\\
 qlWat_{(a\_cro,bas,cty,wat)}
 &=qlCroCul_{cty}
-\cdot\frac{qlHarvFao_{(a\_cro,cty)}}{\sum_{a\_cro2}qlHarvFao_{(a\_cro2,cty)}}
+\cdot\frac{qlPhyFao_{(a\_cro,cty)}}{\sum_{a\_cro2}qlPhyFao_{(a\_cro2,cty)}}
 \nonumber\\[-0.3em]
 &\quad\cdot\frac{qlGaez^{GAEZ}_{(a\_cro,bas,cty,wat)}}
 {\sum_{bas,wat}qlGaez^{GAEZ}_{(a\_cro,bas,cty,wat)}}.
 \end{align}
-Here, \(qlHarvFao\) is FAOSTAT harvested area and \(qlGaez\) is GAEZ physical crop area. Basin harvested cropland is the sum of \(qlWat\) over crops and technologies; fallow cropland follows the national FAOSTAT fallow share.
+Here, \(qlPhyFao\) is crop physical area derived from FAOSTAT harvested area, and \(qlGaez\) is GAEZ physical crop area. Basin cultivated cropland is the sum of the physical areas \(qlWat\) over crops and technologies; fallow cropland follows the national FAOSTAT fallow share.
 
 From the MAPSPAM dataset, harvested and physical area data were obtained for each crop, 
 production unit, and production technology. 
@@ -165,8 +165,8 @@ croInt_{(bas,cty,a\_cro,wat)} =
 where \( mapspam^{Harvested} \) is the harvested area data from MAPSPAM, and \\
 \( mapspam^{Physical} \) is the physical area data from MAPSPAM.
 
-Crop yields were calculated using the obtained production quantities, harvested areas, 
-and cropping intensities as follows:
+Crop yields per harvested hectare were calculated from production, physical area,
+and cropping intensity as follows:
 
 \begin{equation}
 yld_{(a\_cro,bas,cty,wat)} =
@@ -174,6 +174,7 @@ yld_{(a\_cro,bas,cty,wat)} =
 \end{equation}
 
 Food-crop yields are based on FAOSTAT production and GAEZ spatial allocation. For dedicated energy crops, AIM-ALPHA instead uses the rainfed yield from H08, following the bioenergy-potential assessment of Wu et~al.~\cite{hanasakiIntegratedModelAssessment2008a,hanasakiIntegratedModelAssessment2008b,wuGlobalAdvancedBioenergy2019}.
+A small regional energy crop demand of 1~t dry matter is included in the base-year calibration. Its land area is taken from the other crops in the supplying basin. The scenario demand is phased in after the base year; disabling \texttt{MIT\_ENE} retains the small base-year demand.
 
 When feedback from AIM-PLUM is enabled, the crop-yield driver is adjusted by the change in basin-average yield associated with changes in the grid-level spatial allocation of crop production~\cite{hasegawaGlobalLanduseAllocation2017}. The adjustment is one when this feedback is not used.
 
@@ -320,9 +321,8 @@ coCty_{(\text{"sfd"},cty)} = pp_{(\text{"sfd"},cty)}\cdot(1+rPpSub_{(\text{"sfd"
 
 \subsubsection{Adjustment of food trade}
 
-Next, the adjustment of food trade data was conducted. 
-In order to express trade through complementary conditions, 
-the net import and net export quantities were derived as follows:
+The default Armington formulation retains gross imports and exports from FAOSTAT.
+The price-parity formulation instead uses net import and net export quantities:
 
 \begin{align}
 qm_{(c,cty)} &= qm^{FAO}_{(c,cty)} - qe^{FAO}_{(c,cty)}

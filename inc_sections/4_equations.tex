@@ -153,7 +153,7 @@ The optional \(yldPlum\) term is one when AIM-PLUM feedback is not used. The LG/
 \subsubsection{Crop Production}
 
 Primary crops are differentiated by production technologies (irrigated and rainfed).
-Yield improvements due to technological progress and climate impacts are considered for crops. Crop yields also respond to land rents.
+Crop yields change with technological progress and climate impacts. The following equations use the default formulation without a land-rent response of yields.
 
 \paragraph{Crop Production by Technology}
 \begin{align}
@@ -164,58 +164,56 @@ Yield improvements due to technological progress and climate impacts are conside
 
 \paragraph{Producer Price of Crops}
 \begin{multline}
-  PP_{a\_cro,cty}\cdot(1+rPpSub_{a\_cro,cty}-rPpTax_{a\_cro,cty}) \\
+  PP_{a\_cro\_ne,cty}\cdot(1+rPpSub_{a\_cro\_ne,cty}-rPpTax_{a\_cro\_ne,cty}) \\
   = \Bigl(
-      PL_{a\_cro,bas,cty}
-      \cdot
-      \left(\frac{PL_{a\_cro,bas,cty}}{pl0_{a\_cro,bas,cty}}\right)^{-elaYldPL}
+      PL_{a\_cro\_ne,bas,cty}
       \cdot
       \sum_{wat}
       \frac{
-        shrWat_{a\_cro,bas,cty,wat}
+        shrWat_{a\_cro\_ne,bas,cty,wat}
       }{
-        yld_{a\_cro,bas,cty,wat}
+        yld_{a\_cro\_ne,bas,cty,wat}
         \cdot
-        croInt_{bas,cty,a\_cro,wat}
+        croInt_{bas,cty,a\_cro\_ne,wat}
       }
       \\[-0.3em]
   \quad
-      +\; COBas_{a\_cro,bas,cty}
+      +\; COBas_{a\_cro\_ne,bas,cty}
      \Bigl)
-     \,/\, (1 + MuBasMin_{a\_cro,bas,cty})
+     \,/\, (1 + MuBasMin_{a\_cro\_ne,bas,cty})
   \tag{CroZeroProfitEq}\label{eq:CroZeroProfitEq}
 \end{multline}
 
 \paragraph{Land Input for Crop Production}
 \begin{multline}
-  QL_{a\_cro,bas,cty}
-  = QSBas_{a\_cro,bas,cty}
-     \cdot
-     \left(\frac{PL_{a\_cro,bas,cty}}{pl0_{a\_cro,bas,cty}}\right)^{-elaYldPL}
+  QL_{a\_cro\_ne,bas,cty}
+  = QSBas_{a\_cro\_ne,bas,cty}
      \\[-0.3em]
      \cdot
      \sum_{wat}
      \frac{
-       shrWat_{a\_cro,bas,cty,wat}
+       shrWat_{a\_cro\_ne,bas,cty,wat}
      }{
-       yld_{a\_cro,bas,cty,wat}
+       yld_{a\_cro\_ne,bas,cty,wat}
        \cdot
-       croInt_{bas,cty,a\_cro,wat}
+       croInt_{bas,cty,a\_cro\_ne,wat}
      }
   \tag{CroLandEq}\label{eq:CroLandEq}
 \end{multline}
 
-\paragraph{Other Production Factor Price (Crops)}
+\paragraph{Other Production Factor Price (Crops)}\mbox{}\par
+\noindent\textbf{Applies when \texttt{co\_ref=area} (default).}
 \begin{align}
-  COBas_{a\_cro,bas,cty}
-  &= coBas0_{a\_cro,bas,cty}
+  COBas_{a\_cro\_ne,bas,cty}
+  &= coBas0_{a\_cro\_ne,bas,cty}
      \cdot
      \left(
-       \frac{QL_{a\_cro,bas,cty}}
-            {ql0_{a\_cro,bas,cty}}
-     \right)^{elaCO_{a\_cro,cty}}
+       \frac{QL_{a\_cro\_ne,bas,cty}}
+            {ql0_{a\_cro\_ne,bas,cty}}
+     \right)^{elaCO_{a\_cro\_ne,cty}}
   \tag{COCroEq}\label{eq:COCroEq}
 \end{align}
+The default \texttt{co\_ref=area} uses land area relative to the base year, or production relative to the base year for activities without land. With \texttt{co\_ref=prev}, other-factor costs instead respond to production relative to the previous period, with elasticity \(elaCOPrev\).
 
 
 \subsubsection{Livestock Production}
@@ -315,7 +313,8 @@ Feed use and production efficiency depend on feed composition, feed requirements
   \tag{QFeedEq}\label{eq:QFeedEq}
 \end{align}
 
-\paragraph{Other Production Factor Price (Livestock)}
+\paragraph{Other Production Factor Price (Livestock)}\mbox{}\par
+\noindent\textbf{Applies when \texttt{co\_ref=area} (default).}
 \begin{align}
   COBas_{a\_liv,bas,cty}
   &= coBas0_{a\_liv,bas,cty}
@@ -377,7 +376,8 @@ When the producer price falls to zero, capture is below its bound and the catch 
 \end{multline}
 Aquaculture whose base-year feed cost exceeds its producer revenue keeps its base-year output.
 
-\paragraph{Other Production Factor Price (Aquaculture)}
+\paragraph{Other Production Factor Price (Aquaculture)}\mbox{}\par
+\noindent\textbf{Applies when \texttt{co\_ref=area} (default).}
 \begin{align}
   COCty_{a\_fsh,cty}
   &= coCty0_{a\_fsh,cty}
@@ -428,7 +428,8 @@ Processed products are produced using intermediate inputs and other production f
   \tag{QIntEq}\label{eq:QIntEq}
 \end{align}
 
-\paragraph{Other Production Factor Price (Processed Products)}
+\paragraph{Other Production Factor Price (Processed Products)}\mbox{}\par
+\noindent\textbf{Applies when \texttt{co\_ref=area} (default).}
 \begin{align}
   COCty_{a\_pro,cty}
   &= coCty0_{a\_pro,cty}
@@ -444,32 +445,60 @@ Processed products are produced using intermediate inputs and other production f
 \end{align}
 
 \subsubsection{Energy Crop Production}
-Energy crop production is determined from regional totals provided exogenously by the AIM-Hub model~\cite{fujimoriSSP3AIMImplementation2017}.
-
+Energy crop demand is provided at the regional level by AIM-Hub~\cite{fujimoriSSP3AIMImplementation2017}.
+The regional supply balance and land-input equation apply to both settings of \texttt{ecr\_price}. The price and cost equations depend on that switch as shown below.
 
 \paragraph{Regional Energy Crop Supply Balance}
 \begin{align}
   qdEne_{reg}
-  &= \sum_{bas,cty \in reg}
-     QSBas_{\text{"ecr"},bas,cty}
+  &= \sum_{bas,cty \in reg} QSBas_{\text{ecr},bas,cty}
   \tag{EneBalEq}\label{eq:EneBalEq}
 \end{align}
 
 \paragraph{Land Input for Energy Crops}
 \begin{align}
-  QL_{\text{"ecr"},bas,cty}
-  &= \frac{
-       QSBas_{\text{"ecr"},bas,cty}
-     }{
-       yld_{\text{"ecr"},bas,cty,\text{"Rainfed"}}
-     }
+  QL_{\text{ecr},bas,cty}
+  &= \frac{QSBas_{\text{ecr},bas,cty}}
+           {yld_{\text{ecr},bas,cty,\text{"Rainfed"}}}
   \tag{EneLandEq}\label{eq:EneLandEq}
 \end{align}
 
+\medskip
+\noindent\textbf{When \texttt{ecr\_price=on} (default).}
+All basins in a region face a common producer price \(PPEne\), while their land rents and non-land costs differ. Both \texttt{EneZeroProfitEq} and \texttt{COEneEq} apply in this case.
+
+\paragraph{Producer Price of Energy Crops}
+\begin{align}
+  \frac{PL_{\text{ecr},bas,cty}}
+       {yld_{\text{ecr},bas,cty,\text{"Rainfed"}}}
+  + COBas_{\text{ecr},bas,cty}
+  &\ge PPEne_{reg}
+  \nonumber\\[-0.3em]
+  &\quad\perp\quad PL_{\text{ecr},bas,cty}\ge0
+  \tag{EneZeroProfitEq}\label{eq:EneZeroProfitEq}
+\end{align}
+Here, \(cty\) belongs to \(reg\). A basin grows energy crops when the regional price covers its land and non-land costs per tonne of dry matter.
+
+\paragraph{Other Production Factor Price (Energy Crops)}
+\begin{align}
+  COBas_{\text{ecr},bas,cty}
+  &= coBas0_{\text{ecr},bas,cty}
+    \left(
+      \frac{QL_{\text{ecr},bas,cty}+qlEneCo_{bas,cty}}
+           {ql0_{\text{ecr},bas,cty}+qlEneCo_{bas,cty}}
+    \right)^{elaCOEne}
+  \tag{COEneEq}\label{eq:COEneEq}
+\end{align}
+The reference area \(qlEneCo\) is 10\% of base-year cultivated cropland, and \(elaCOEne=0.5\).
+Base-year non-land costs are the regional mean cost per hectare of maize and other cereals, divided by the energy crop yield.
+
+\medskip
+\noindent\textbf{When \texttt{ecr\_price=off}.}
+A common regional land rent replaces the producer-price and non-land-cost equations above:
+
 \paragraph{Land Price for Energy Crops}
 \begin{align}
-  PL_{\text{"ecr"},bas,cty}
-  &= PLEne_{reg}
+  PL_{\text{ecr},bas,cty} &= PLEne_{reg}
   \tag{PLEneEq}\label{eq:PLEneEq}
 \end{align}
 
@@ -498,8 +527,31 @@ For traded goods, the domestic-good price satisfies
   \tag{PBEq}\label{eq:PBEq}
 \end{align}
 
-\paragraph{Consumer and Border Prices}
-Under the price-parity trade formulation, the consumer price is weighted by base-year domestic supply and imports:
+\paragraph{Consumer and Border Prices}\mbox{}\par
+\noindent\textbf{When \texttt{trade\_form=armington} (default).}
+The Armington formulation distinguishes the domestic good from the imported good. Their logit weights are
+\begin{align*}
+  w^D_{c,cty}
+  &= shrDom0_{c,cty}^{\,rBiasImp}
+     \left(\frac{PB_{c,cty}}{pb0_{c,cty}}\right)^{-elaArm_c},\\
+  w^M_{c,cty}
+  &= shrImp0_{c,cty}^{\,rBiasImp}
+     \left(\frac{PM_{c,cty}}{pm0_{c,cty}}\right)^{-elaArm_c}.
+\end{align*}
+The consumer price is the share-weighted average of their buyer prices:
+\begin{multline}
+  PC_{c,cty}
+  = \Bigl[PB_{c,cty}(1+pbRes_{c,cty})\,w^D_{c,cty}
+  \\
+  + PM_{c,cty}(1+pcImpRes_{c,cty})\,w^M_{c,cty}\Bigr]
+    /\bigl(w^D_{c,cty}+w^M_{c,cty}\bigr)
+  \tag{PCTrdEq}\label{eq:PCTrdEq}
+\end{multline}
+The residual \(pcImpRes\) reconciles the imported-good buyer price with the observed base-year consumer price. A weight is zero where its domestic or imported good is unavailable.
+
+\medskip
+\noindent\textbf{When \texttt{trade\_form=parity}.}
+The consumer-price weights are fixed at base-year quantities:
 \begin{align}
   PC_{c,cty}
   &= PB_{c,cty}\cdot(1+pbRes_{c,cty})
@@ -507,7 +559,7 @@ Under the price-parity trade formulation, the consumer price is weighted by base
   &\quad + \Bigl[PM_{c,cty}-PB_{c,cty}\cdot(1+pbRes_{c,cty})\Bigr]
        \cdot\frac{qm0_{c,cty}}
        {qs0_{c,cty}-qe0_{c,cty}+qm0_{c,cty}}
-  \tag{PCTrdEq}\label{eq:PCTrdEq}
+  \tag{PCTrdEq: parity}\label{eq:PCTrdParityEq}
 \end{align}
 The import term is zero where base-year imports are zero.
 
@@ -521,15 +573,27 @@ The import term is zero where base-year imports are zero.
   \tag{PMEq}\label{eq:PMEq}
 \end{align}
 
-\paragraph{Export Price}
-For the price-parity trade formulation,
+\paragraph{Export Price}\mbox{}\par
+\noindent\textbf{When \texttt{trade\_form=armington} (default).}
+Each export origin has its own world-market price \(PWE\):
 \begin{align}
   PE_{c,cty}
-  &= \frac{(PW_c-frtE_{c,cty})\cdot
+  &= \frac{(PWE_{c,cty}-frtE_{c,cty})\cdot
        (1+peRes_{c,cty})\cdot exr_{cty}}
        {1+te_{c,cty}+MuExpMax_{c,cty}}
   \tag{PEEq}\label{eq:PEEq}
 \end{align}
+The world price paid by importers is the export-weighted average:
+\begin{align}
+  PW_c\cdot QW_c &= \sum_{cty}PWE_{c,cty}\cdot QE_{c,cty}
+  \tag{PWEq}\label{eq:PWEq}
+\end{align}
+Here, \(QW_c\) is total world exports.
+
+\medskip
+\noindent\textbf{When \texttt{trade\_form=parity}.}
+The common world price \(PW_c\) replaces \(PWE_{c,cty}\) in Eq.~\eqref{eq:PEEq}; the export-origin logit and Eq.~\eqref{eq:PWEq} are not used.
+
 
 \subsection{Land Use Block}
 
@@ -720,7 +784,7 @@ Urban land is assigned exogenously. In the default configuration, the LUH3-based
   \tag{AfrLogitEq}\label{eq:AfrLogitEq}
 \end{multline}
 
-\paragraph{Harvested Cropland Area}
+\paragraph{Cultivated Cropland Physical Area}
 \begin{multline}
   QLCroCul_{bas,cty} = QLCro_{bas,cty}\\
   \cdot
@@ -874,7 +938,7 @@ The annualized carbon credit for primary forest is
   \nonumber\\[-0.3em]
   &\quad-afrCost_{cty}\bigr)\cdot dcffrs_{cty}\Bigr]\Bigr\}.
 \end{align*}
-Secondary forest uses the same formula with \(plSecdf0\). A credit is zero after the protected-area floor of that class has bound.
+Secondary forest uses the same formula with \(plSecdf0\). The basin-level price \(pCarLand\) is derived from \(pCarLu\), which also determines the carbon revenue from afforestation. A credit is zero after the protected-area floor of that class has bound.
 
 \begin{align}
   PLNat_{bas,cty}
@@ -956,10 +1020,7 @@ Protected areas are floors within the corresponding gross land areas; pasture an
 \subsection{Market Block}
 
 This subsection describes the equations in the market block, where consistency between food demand and supply is ensured.  
-Trade of food commodities is represented as a complementarity problem.  
-When the import price is higher than the border price, the import quantity becomes zero.  
-Once the import price decreases to equal the border price, imports begin.  
-Similarly, when the border price is higher than the export price, exports become zero, and once the export price rises to match the border price, exports take place.
+The default \texttt{trade\_form=armington} represents imports through domestic--import substitution and exports through a logit over export origins. It retains simultaneous imports and exports in the base year. Price parity is available as an alternative.
 
 \paragraph{Domestic Trade Balance}
 \begin{align}
@@ -977,12 +1038,48 @@ Similarly, when the border price is higher than the export price, exports become
   \tag{WldBalEq}\label{eq:WldBalEq}
 \end{align}
 
-\paragraph{Import and Export Conditions}
+\paragraph{Import Demand}\mbox{}\par
+\noindent\textbf{Applies when \texttt{trade\_form=armington} (default).}
+Imports are the imported-good share of domestic absorption:
+\begin{align}
+  QM_{c,cty}
+  &= (QD_{c,cty}+qStock_{c,cty})
+     \frac{w^M_{c,cty}}{w^D_{c,cty}+w^M_{c,cty}}
+  \tag{QMEq}\label{eq:QMEq}
+\end{align}
+
+\paragraph{Export Shares}\mbox{}\par
+\noindent\textbf{Applies when \texttt{trade\_form=armington} (default).}
+The share of each export origin depends on its world-market price relative to the base-year world price:
+\begin{align}
+  ShrExpSum_c
+  &= \sum_{cty}shrExp0_{c,cty}^{\,rBiasExp}
+     \left(\frac{PWE_{c,cty}}{pw0_c}\right)^{-elaExp_c}
+  \tag{ShrExpSumEq}\label{eq:ShrExpSumEq}\\[0.4em]
+  QE_{c,cty}
+  &= QW_c\cdot
+     \frac{shrExp0_{c,cty}^{\,rBiasExp}
+       (PWE_{c,cty}/pw0_c)^{-elaExp_c}}{ShrExpSum_c}
+  \tag{ShrExpEq}\label{eq:ShrExpEq}\\[0.4em]
+  PB_{c,cty} &= PE_{c,cty}
+  \tag{ExpParityEq: share}\label{eq:ExpShareParityEq}
+\end{align}
+The substitution elasticities are based on GTAP~10~\cite{aguiarGTAPDataBase2019}. The exponents \(rBiasImp\) and \(rBiasExp\) control the persistence of base-year preference weights. The settings \texttt{arm\_bias\_imp} and \texttt{arm\_bias\_exp} select convergence of the weights (\texttt{shift}), growth of the substitution elasticity (\texttt{scale}), or both. Their half-lives are set separately by \texttt{arm\_hl\_imp} and \texttt{arm\_hl\_exp}; \texttt{inf} keeps the base-year assumptions. The current defaults use \texttt{both} with an 85-year half-life for imports, and no erosion for exports.
+
+Goods with zero base-year imports or exports can receive small positive reference weights outside the base year, allowing trade to begin while preserving observed base-year flows.
+
+\paragraph{Import and Export Conditions under Price Parity}
+Imports begin when the import price equals the border-equivalent domestic price; exports begin when the export price equals that price.
+
+\noindent\textbf{Import condition: \texttt{trade\_form=parity}.}
 \begin{align}
   PM_{c,cty} &\ge PB_{c,cty}
   \quad \perp \quad
   QM_{c,cty} \ge 0
-  \tag{ImpParityEq}\label{eq:ImpParityEq}\\[0.4em]
+  \tag{ImpParityEq}\label{eq:ImpParityEq}
+\end{align}
+\noindent\textbf{Export condition: \texttt{trade\_form=parity}.}
+\begin{align}
   PB_{c,cty} &\ge PE_{c,cty}
   \quad \perp \quad
   QE_{c,cty} \ge 0
@@ -998,6 +1095,33 @@ GHG emissions are calculated based on the production quantities of each food com
 When carbon prices are considered, the amount of mitigation technology adoption and its cost are computed from the MAC (Marginal Abatement Cost) curve.  
 Emissions from the land-use sector are calculated according to each land area.
 
+\begin{samepage}
+\paragraph{Carbon Prices}
+The loaded price \(pCar\) determines abatement. The price \(pCarAgr\) is charged on remaining agricultural emissions, while \(pCarLu\) determines the carbon value in land-use decisions.
+The switch values enter explicitly as follows:
+\begin{align*}
+  pCarAgr_{cty}
+  &=\begin{cases}
+    pCar_{cty}
+      & \text{\texttt{pCarAgrMode=uniform}},\\
+    \min(pCar_{cty},pCarAgrCap)
+      & \text{\texttt{pCarAgrMode=cap} (default)},\\
+    pCar_{cty}\cdot shrPCarAgr
+      & \text{\texttt{pCarAgrMode=share}},
+  \end{cases}\\[0.8em]
+  pCarLu_{cty}
+  &=\begin{cases}
+    pCar_{cty}
+      & \text{\texttt{pCarLuMode=uniform} (default)},\\
+    \min(pCar_{cty},pCarLuCap)
+      & \text{\texttt{pCarLuMode=cap}},\\
+    pCar_{cty}\cdot shrPCarLu
+      & \text{\texttt{pCarLuMode=share}}.
+  \end{cases}
+\end{align*}
+The two switches are independent. Both price caps are 200~USD/t CO\textsubscript{2}, and both share parameters are 0.5.
+\end{samepage}
+
 \paragraph{GHG Emissions}
 \begin{align}
   GHG_{a,src,gas,cty}
@@ -1010,31 +1134,45 @@ Emissions from the land-use sector are calculated according to each land area.
 \end{align}
 
 \paragraph{Land-Use Emissions}
+For sources other than land conversion and afforestation, emissions and removals are calculated from land area and the corresponding emission factor:
 \begin{multline}
   GHGLU_{src,gas,cty}
-  =
-  \sum_{bas}\Bigl(
+  = \sum_{bas}\Bigl(
     efLUCro_{src,gas,cty}\cdot QLCro_{bas,cty}
-    \\[-0.3em]
+    \\
     + efLUFrs_{src,gas,cty}\cdot QLFrs_{bas,cty}
-    \\[-0.3em]
-    - carbonStock_{bas,cty}\cdot\frac{44}{12}
-      \cdot \min\!\Bigl\{
-        0,\,
-        QLFrs_{bas,cty}-qlFrsPrev_{bas,cty}
-      \Bigr\}
-    \\[-0.3em]
     + efLUPas_{src,gas,cty}\cdot QLPas_{bas,cty}
+    \\
     + efLUNat_{src,gas,cty}\cdot QLNat_{bas,cty}
   \Bigr)
   \tag{GHGLUEq}\label{eq:GHGLUEq}
 \end{multline}
+Forest and other natural-land conversion are calculated separately from the loss of biomass carbon stock:
+\begin{multline}
+  GHGLU_{\text{"frs\_cov"},\text{"CO\textsubscript{2}"},cty}
+  = -\frac{44}{12}\sum_{bas}\Bigl[
+    carbonStock_{bas,cty}
+    \\
+    \cdot\min\{0,QLFrs_{bas,cty}-qlFrsPrev_{bas,cty}\}
+    \\
+    + carbonStockAfr_{bas,cty}
+    \cdot\min\Bigl\{0,QLAfr_{bas,cty}-\sum_{age}qlAfrAge_{bas,cty,age}\Bigr\}
+  \Bigr]
+  \tag{FrsCovGHGEq}\label{eq:FrsCovGHGEq}
+\end{multline}
+\begin{multline}
+  GHGLU_{\text{"nat\_cov"},\text{"CO\textsubscript{2}"},cty}
+  = -\frac{44}{12}\sum_{bas}carbonStockNat_{bas,cty}
+  \\
+  \cdot\min\{0,QLNat_{bas,cty}-qlNatPrev_{bas,cty}\}
+  \tag{NatCovGHGEq}\label{eq:NatCovGHGEq}
+\end{multline}
+The stock \(carbonStockAfr\) is the mean carbon stock of the afforested land held at the start of the year.
+Sequestration by afforested land depends on stand age:
 \begin{align}
   GHGLU_{\text{"afr"},\text{"CO\textsubscript{2}"},cty}
-  &=
-  - \sum_{bas}\sum_{age}
-      qlAfrAge_{bas,cty,age}
-      \cdot carbonSeq_{bas,cty,age}
+  &= -\sum_{bas}\sum_{age}
+      qlAfrAge_{bas,cty,age}\cdot carbonSeq_{bas,cty,age}
   \tag{AfrGHGEq}\label{eq:AfrGHGEq}
 \end{align}
 
@@ -1084,7 +1222,7 @@ The factor \(shrCEmis\) limits the charge relative to the previous consumer pric
 \begin{align}
   CEmis_{a,cty}
   &= shrCEmis_{a,cty}\cdot\sum_{src,gas}
-     pCar_{cty}
+     pCarAgr_{cty}
      \cdot
      ef_{a,src,gas,cty}
      \cdot
@@ -1110,10 +1248,10 @@ Therefore, a minimum positive value is imposed to ensure that production quantit
 
 \paragraph{Minimum Production Share for Supply}
 \begin{align}
-  \frac{QSBas_{a,bas,cty}}{QS_{a,cty}}
+  \frac{QSBas_{a\_bas\_ne,bas,cty}}{QS_{a\_bas\_ne,cty}}
   &\ge 0.01
   \quad \perp \quad
-  MuBasMin_{a,bas,cty} \ge 0
+  MuBasMin_{a\_bas\_ne,bas,cty} \ge 0
   \tag{QSBasMinEq}\label{eq:QSBasMinEq}
 \end{align}
 

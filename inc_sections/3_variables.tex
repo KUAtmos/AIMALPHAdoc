@@ -29,13 +29,15 @@ Table~\ref{tab:indices} lists the indices used in the model.
   \texttt{reg}    & Macro region     & 17  & Same as the regional classification in AIM-Hub~\cite{fujimoriSSP3AIMImplementation2017}. See \cref{sec:appendix_b} \\
   \texttt{c(a)}   & Commodities (production activities) & 29 & 28 food commodities (Table~\ref{tab:commodities}) and dedicated energy crops \\
   \texttt{a\_bas} & Basin-level production activities & 20 & Crops and livestock \\
+  \texttt{a\_bas\_ne} & Non-energy basin-level activities & 19 & Crops other than dedicated energy crops, and livestock \\
   \texttt{a\_cro} & Primary crops    & 14  & Including dedicated energy crops \\
+  \texttt{a\_cro\_ne} & Non-energy crops & 13 & \\
   \texttt{a\_liv} & Livestock products & 6 & \\
   \texttt{a\_liv\_rum} & Ruminant livestock products & 3 & Cattle meat, other ruminant meat, raw milk \\
   \texttt{a\_fsh} & Fishery products & 2 & Fish and aquatic products, reduction fish \\
   \texttt{a\_pro} & Processed products & 7 & \\
   \texttt{c\_trd}, \texttt{c\_ntrd} & Traded / non-traded commodities & & \\
-  \texttt{c\_fed} & Feed inputs      & 14  & \\
+  \texttt{c\_fed} & Feed inputs      & 13  & \\
   \texttt{c\_fed\_fsh} & Feed inputs from fish & 2 & Fishmeal, fish oil \\
   \texttt{c\_int} & Intermediate inputs & 9 & \\
   \texttt{c\_bio} & Biofuel crops    & 3   & \\
@@ -108,6 +110,9 @@ Table~\ref{tab:endovars} lists the endogenous variables used in the model.
   \texttt{PM} & Import price & \$/t \\
   \texttt{PE} & Export price & \$/t \\
   \texttt{PW} & World price & \$/t \\
+  \texttt{PWE} & World-market price by export origin & \$/t \\
+  \texttt{QW} & World exports & 1000t \\
+  \texttt{ShrExpSum} & Sum of export-origin logit weights & - \\
   \texttt{QGrass} & Grass utilization & 1000t \\
   \texttt{YLiv} & Livestock yield per hectare & t/ha \\
   \texttt{NAnimal} & Number of livestock & 1000 head \\
@@ -124,9 +129,9 @@ Table~\ref{tab:endovars} lists the endogenous variables used in the model.
   \texttt{QLSecdf} & Secondary forest area & 1000ha \\
   \texttt{QLNat} & Other natural land area & 1000ha \\
   \texttt{QLAfr} & Afforested land area & 1000ha \\
-  \texttt{QLCroCul} & Harvested cropland area & 1000ha \\
+  \texttt{QLCroCul} & Cultivated cropland physical area & 1000ha \\
   \texttt{QLCroFal} & Fallow cropland area & 1000ha \\
-  \texttt{QL} & Land allocated to a production activity & 1000ha \\
+  \texttt{QL} & Physical land area allocated to a production activity & 1000ha \\
   \texttt{PLPas} & Pasture land price (area-weighted average) & \$/ha \\
   \texttt{PLPasGrz} & Grazed pasture land price & \$/ha \\
   \texttt{PLPasUng} & Ungrazed pasture land price & \$/ha \\
@@ -137,9 +142,10 @@ Table~\ref{tab:endovars} lists the endogenous variables used in the model.
   \texttt{PLNat} & Other natural land price & \$/ha \\
   \texttt{PLPrimf} & Primary forest land price & \$/ha \\
   \texttt{PLSecdf} & Secondary forest land price & \$/ha \\
-  \texttt{PLCroCul} & Harvested cropland price & \$/ha \\
+  \texttt{PLCroCul} & Cultivated cropland price & \$/ha \\
   \texttt{PL} & Land price & \$/ha \\
-  \texttt{PLEne} & Energy crop land price & \$/ha \\
+  \texttt{PPEne} & Regional energy crop producer price & \$/t DM \\
+  \texttt{PLEne} & Regional energy crop land rent (alternative formulation) & \$/ha \\
   \texttt{GHG} & GHG emissions from agriculture sector & ktCO\textsubscript{2}-eq/yr \\
   \texttt{GHGLU} & GHG emissions from land-use sector & ktCO\textsubscript{2}-eq/yr \\
   \texttt{RRed} & Emission reduction rate & - \\
@@ -214,7 +220,7 @@ Table~\ref{tab:exovars} lists the exogenous variables used in the model. For dat
   \texttt{mme} & Export margin rate & GTAP~10 \\
   \texttt{frtM}, \texttt{frtE} & Import and export freight cost & Base-year margins and world price \\
   \texttt{yld0} & Crop yield in the base year & FAOSTAT, GAEZ~v4; H08 for energy crops \\
-  \texttt{yld} & Crop yield before the land-rent response & Model calculation \\
+  \texttt{yld} & Crop yield per harvested hectare & Model calculation \\
   \texttt{yldTech} & Yield change factor due to technological progress & IMPACT \\
   \texttt{yldChg} & Yield change factor due to climate change impacts & GAEZ~v4 \\
   \texttt{yldPlum} & Optional basin-level yield adjustment from spatial crop allocation & AIM-PLUM \\
@@ -245,6 +251,7 @@ Table~\ref{tab:exovars} lists the exogenous variables used in the model. For dat
   \texttt{plAfrRaw} & Afforested land price before the annual planting constraint & AIM-PLUM, VISIT \\
   \texttt{plCroFal0} & Fallow land price in the base year & LUH3, GTAP~10 \\
   \texttt{carbonStock} & Forest carbon stock by production unit & AIM-PLUM, VISIT \\
+  \texttt{carbonStockAfr} & Mean carbon stock of existing afforested land & Model calculation \\
   \texttt{carbonStockNat} & Carbon stock of other natural land by production unit & AIM-PLUM, VISIT \\
   \texttt{carbonSeq} & Carbon sequestration by production unit and forest age & AIM-PLUM, VISIT \\
   \texttt{ef} & GHG emission factor in agriculture sector & FAOSTAT \\
@@ -253,7 +260,9 @@ Table~\ref{tab:exovars} lists the exogenous variables used in the model. For dat
   \texttt{efLUPas} & Land-use GHG emission factor for pasture area & FAOSTAT \\
   \texttt{efLUNat} & Land-use GHG emission factor for other natural land & FAOSTAT \\
   \texttt{shrCEmis} & Share of the residual-emission charge applied & Model calculation \\
-  \texttt{pCar} & Carbon price & AIM-Hub \\
+  \texttt{pCar} & Loaded carbon price used for abatement & AIM-Hub \\
+  \texttt{pCarAgr} & Carbon price on residual agricultural emissions & Model assumption based on AIM-Hub \\
+  \texttt{pCarLu} & Carbon price used for land-use decisions & Model assumption based on AIM-Hub \\
   \texttt{mrp} & Maximum reduction potential of abatement technologies & Harmsen et~al.~(2019) \\
 \end{xltabular}
 
@@ -287,7 +296,11 @@ Table~\ref{tab:params} lists the parameters used in the model.
   \texttt{elaP} & Price elasticity of consumption & Estimated by regression based on Muhammad et~al.~(2011) \\
   \texttt{intCoef} & Intermediate input coefficient & \\
   \texttt{elaCO} & Elasticity of other production factors & \\
-  \texttt{elaYldPL} & Elasticity of crop yield to land rent & \\
+  \texttt{elaArm}, \texttt{elaExp} & Substitution elasticities for imports and export origins & GTAP~10~\cite{aguiarGTAPDataBase2019} \\
+  \texttt{shrDom0}, \texttt{shrImp0}, \texttt{shrExp0} & Reference shares of domestic supply, imports, and export origins & Base-year calibration \\
+  \texttt{rBiasImp}, \texttt{rBiasExp} & Exponents on the reference trade shares & Control the erosion of preference bias \\
+  \texttt{elaCOEne} & Elasticity of energy crop non-land costs to area & \\
+  \texttt{qlEneCo} & Reference area for energy crop non-land costs & \\
   \texttt{elaCap} & Elasticity of capture fishery production to the producer price & \\
   \texttt{elaFeedFsh} & Elasticity of substitution between fishmeal or fish oil and oilseed cake in aquaculture feed & \\
   $\delta$ & Coefficient parameter of the logit function & \\
@@ -300,6 +313,7 @@ Table~\ref{tab:params} lists the parameters used in the model.
   \texttt{pFeed0} & Base-year feed price & USD/t \\
   \texttt{feedCostRes} & Additive feed-cost calibration residual & USD/t of livestock output \\
   \texttt{pbRes} & Residual between the domestic-good market price and border-equivalent price & \\
+  \texttt{pcImpRes} & Residual between imported-good buyer price and import price & \\
   \texttt{pmRes} & Residual between import price and world price & \\
   \texttt{peRes} & Residual between export price and world price & \\
   \texttt{exr} & Exchange rate & \\
